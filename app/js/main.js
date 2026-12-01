@@ -25,8 +25,10 @@ const badgeCompatNotes = {
     "buttons are unaffected. Use the plain \"WiFi Marauder\" entry for CC14 / BSidesKC26 badges instead.",
   deskConsole: "Uses the same circuit board as our QA Test Badge, but it's different firmware for a different " +
     "product. Don't flash this image onto a QA Test Badge, or the QA Test Badge image onto this one, even though " +
-    "they share hardware. Flashing over the browser (WebSerial) from this page hasn't been confirmed yet on a " +
-    "physical unit, though the firmware build itself has been verified."
+    "they share hardware. This board has no auto-reset, so the browser can't put it into flashing mode for you: " +
+    "hold the BOOT button, tap RESET, then release BOOT before you click Connect. When flashing finishes, tap RESET " +
+    "once to start the new firmware. If an older desk console still boots its old version after flashing, flash " +
+    "again and choose Erase when asked (this clears saved Wi-Fi and pairing)."
 };
 // Always S3 — there used to be a parallel localhost:8080/firmware/ fixture
 // for local dev, but it silently rotted (last touched 2026-04-07) while S3
