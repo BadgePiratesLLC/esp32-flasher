@@ -9,7 +9,9 @@ const badgeDescriptions = {
   wifiMarauderCC13: "ESP32Marauder port for CC13 / BSidesKC25 hardware: same WiFi/BLE/pentest tools as the CC14 build, with a display/touch orientation fix for the earlier badge revision (v1.1.0)",
   qacode27: "BadgePirates QA test badge: the current-generation hardware rig, LoRa range-test kit included",
   bsideskc26: "Official badge for BSidesKC 2026",
-  deskConsole: "A small screen for your desk. Pairs with free host software on your computer to show live cards you choose: AI usage and spend, stock prices, weather, sports scores, smart-home status, and more. Guided Wi-Fi setup walks you through connecting it, and it checks for firmware updates on its own."
+  deskConsole: "A small screen for your desk. Pairs with free host software on your computer to show live cards you choose: AI usage and spend, stock prices, weather, sports scores, smart-home status, and more. Guided Wi-Fi setup walks you through connecting it, and it checks for firmware updates on its own. CC13 hardware.",
+  deskConsoleCC14: "Desk console port for CC14 hardware — same host-paired card experience as the CC13 build. CC14 has no rotary encoder; navigation is Enter/Back buttons only.",
+  deskConsoleCC15: "Desk console port for CC15 hardware — same host-paired card experience as the CC13 build. CC15 has no Enter/Back nav buttons (SW1/SW2 are BOOT/RESET only); the host-paired touchscreen is the only input."
 };
 
 // Per-badge hardware caveats shown in their own callout, separate from the
@@ -23,12 +25,18 @@ const badgeCompatNotes = {
     "to correct for that generation's panel orientation. The touch-mirroring fix hasn't been confirmed on physical " +
     "hardware yet; the display flip is implemented but still pending real-world testing. WiFi, BLE, and the " +
     "buttons are unaffected. Use the plain \"WiFi Marauder\" entry for CC14 / BSidesKC26 badges instead.",
-  deskConsole: "Uses the same circuit board as our QA Test Badge, but it's different firmware for a different " +
-    "product. Don't flash this image onto a QA Test Badge, or the QA Test Badge image onto this one, even though " +
-    "they share hardware. This board has no auto-reset, so the browser can't put it into flashing mode for you: " +
-    "hold the BOOT button, tap RESET, then release BOOT before you click Connect. When flashing finishes, tap RESET " +
-    "once to start the new firmware. If an older desk console still boots its old version after flashing, flash " +
-    "again and choose Erase when asked (this clears saved Wi-Fi and pairing)."
+  deskConsole: "For CC13 desk console hardware only — don't flash this onto a CC14 or CC15 unit, or a QA Test " +
+    "Badge, even though some of them share a circuit board. This board has no auto-reset, so the browser can't " +
+    "put it into flashing mode for you: hold the BOOT button, tap RESET, then release BOOT before you click " +
+    "Connect. When flashing finishes, tap RESET once to start the new firmware. If an older desk console still " +
+    "boots its old version after flashing, flash again and choose Erase when asked (this clears saved Wi-Fi and " +
+    "pairing).",
+  deskConsoleCC14: "For CC14 desk console hardware only — don't flash this onto a CC13 or CC15 unit. Same " +
+    "no-auto-reset flashing steps as the other desk console entries: hold BOOT, tap RESET, release BOOT, then " +
+    "Connect; tap RESET once after flashing to boot the new firmware.",
+  deskConsoleCC15: "For CC15 desk console hardware only — don't flash this onto a CC13 or CC14 unit, or a QA Test " +
+    "Badge/LoRa bench unit built on the same board. Same no-auto-reset flashing steps: hold BOOT, tap RESET, " +
+    "release BOOT, then Connect; tap RESET once after flashing to boot the new firmware."
 };
 // Always S3 — there used to be a parallel localhost:8080/firmware/ fixture
 // for local dev, but it silently rotted (last touched 2026-04-07) while S3
@@ -43,7 +51,9 @@ const manifestUrls = {
   wifiMarauderCC13: "https://badgepirates-firmware.s3.amazonaws.com/wifiMarauderCC13/manifest.json",
   qacode27: "https://badgepirates-firmware.s3.amazonaws.com/qacode27/manifest.json",
   bsideskc26: "https://badgepirates-firmware.s3.amazonaws.com/bsideskc26/manifest.json",
-  deskConsole: "https://badgepirates-firmware.s3.amazonaws.com/deskConsole/manifest.json"
+  deskConsole: "https://badgepirates-firmware.s3.amazonaws.com/deskConsole/manifest.json",
+  deskConsoleCC14: "https://badgepirates-firmware.s3.amazonaws.com/deskConsoleCC14/manifest.json",
+  deskConsoleCC15: "https://badgepirates-firmware.s3.amazonaws.com/deskConsoleCC15/manifest.json"
 };
 
 const badgeImages = {
@@ -54,7 +64,9 @@ const badgeImages = {
   wifiMarauderCC13: "https://badgepirates-firmware.s3.amazonaws.com/wifiMarauderCC13/badge.jpg",
   qacode27: "https://badgepirates-firmware.s3.amazonaws.com/qacode27/badge.jpg",
   bsideskc26: "https://badgepirates-firmware.s3.amazonaws.com/bsideskc26/badge.jpg",
-  deskConsole: "https://badgepirates-firmware.s3.amazonaws.com/deskConsole/badge.jpg"
+  deskConsole: "https://badgepirates-firmware.s3.amazonaws.com/deskConsole/badge.jpg",
+  deskConsoleCC14: "https://badgepirates-firmware.s3.amazonaws.com/deskConsoleCC14/badge.jpg",
+  deskConsoleCC15: "https://badgepirates-firmware.s3.amazonaws.com/deskConsoleCC15/badge.jpg"
 };
 
 // esp-web-tools has no visibility into the target's burned-in partition table — it
@@ -92,7 +104,14 @@ const APP_SLOT_MAX_BYTES = {
   // deskConsole: same bp_cc15_n16r2 board as qacode27, same default_16MB.csv
   // app0/app1 = 0x640000 slot — confirmed from this build's own PlatformIO
   // size report (1,424,848B used, Nexus 71d79183).
-  deskConsole: 6553600
+  deskConsole: 6553600,
+  // deskConsoleCC14/CC15 (Nexus ef0a4116): same bp_cc15_n16r2 board target and
+  // default_16MB.csv app0/app1 slot as the CC13 build — board_profile_cc14.h/
+  // cc15.h only change which HAL flags compile in, not the partition table.
+  // Not yet confirmed against a real built image for either board; update if
+  // a future build's own size report differs.
+  deskConsoleCC14: 6553600,
+  deskConsoleCC15: 6553600
 };
 
 let badgeReady = false;
