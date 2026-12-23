@@ -30,7 +30,11 @@
         <select id="badgeSelect">
           <option value="">-- Choose Badge --</option>
           <option value="basicQACode25">2025 Basic QA Code</option>
-          <option value="cactuscon2025">CactusCon 2025</option>
+          <!-- cactuscon2025 removed (Nexus 8a6f11f3, 6c6d8abc): the S3 folder has only the app (2,128,496 B), which
+               does not fit the 1310720 B partition ("Image length 2128496 doesn't fit in partition length 1310720"),
+               and manifest chipFamily says ESP32 for an ESP32-S3 image. Restore: <option value="cactuscon2025">CactusCon 2025</option>
+               once bootloader.bin + partitions.bin matching this app are in the folder, chipFamily is ESP32-S3,
+               and a test flash on a real badge succeeds. JS map entries and the 1310720 size limit stay in place. -->
           <option value="bsideskc25">BSidesKC 25</option>
           <option value="wifiMarauder">WiFi Marauder (CC14 / BSidesKC26)</option>
           <option value="wifiMarauderCC13">WiFi Marauder (CC13 / BSidesKC25) - display fix, untested</option>
